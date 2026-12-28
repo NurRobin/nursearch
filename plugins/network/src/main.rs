@@ -281,6 +281,20 @@ fn main() {
 }
 
 #[cfg(test)]
+mod ssid_tests {
+    use super::*;
+
+    #[test]
+    fn rejects_option_like_ssids_and_unescapes_terse_output() {
+        assert!(!is_safe_ssid("--ask"));
+        assert!(!is_safe_ssid("-x"));
+        assert!(is_safe_ssid("Gustav"));
+        assert_eq!(unescape_terse("Cafe\\:Gast"), "Cafe:Gast");
+        assert_eq!(unescape_terse("a\\\\b"), "a\\b");
+    }
+}
+
+#[cfg(test)]
 mod tests {
     #[test]
     fn parses_wifi_list_line_connected() {
@@ -296,19 +310,5 @@ mod tests {
         let (marker, ssid) = line.split_once(':').unwrap();
         assert_ne!(marker.trim(), "*");
         assert_eq!(ssid.trim(), "OtherNetwork");
-    }
-}
-
-#[cfg(test)]
-mod ssid_tests {
-    use super::*;
-
-    #[test]
-    fn rejects_option_like_ssids_and_unescapes_terse_output() {
-        assert!(!is_safe_ssid("--ask"));
-        assert!(!is_safe_ssid("-x"));
-        assert!(is_safe_ssid("Gustav"));
-        assert_eq!(unescape_terse("Cafe\\:Gast"), "Cafe:Gast");
-        assert_eq!(unescape_terse("a\\\\b"), "a\\b");
     }
 }
