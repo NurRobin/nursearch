@@ -147,6 +147,24 @@ mod tests {
         assert!(!is_legacy_default(USER_CSS_TEMPLATE.as_bytes()));
         assert!(!is_legacy_default(DEFAULT_CSS.as_bytes()));
     }
+
+    /// A shadow reaching past the window edge is cut off there and shows as a
+    /// square box behind the rounded panel.
+    #[test]
+    fn panel_shadow_fits_the_window_margin() {
+        let (_, rule) = DEFAULT_CSS.split_once("\n.launcher-shell {").unwrap();
+        let (rule, _) = rule.split_once('}').unwrap();
+        let (_, shadow) = rule.split_once("box-shadow:").unwrap();
+        let (lengths, _) = shadow.split_once("rgba").unwrap();
+        let lengths: Vec<i32> = lengths
+            .split_whitespace()
+            .map(|length| length.trim_end_matches("px").parse().unwrap())
+            .collect();
+        let [x, y, blur] = lengths[..] else {
+            panic!("expected `x y blur color`, got {shadow}");
+        };
+        assert!(x.abs().max(y.abs()) + blur <= crate::PANEL_MARGIN);
+    }
 }
 
 /// Commented starter `config.toml`, written on first run.

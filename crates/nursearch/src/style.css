@@ -13,13 +13,17 @@ window {
 /* The panel appears without a fade-in: a launcher should feel instant, and
  * typing starts before any animation would finish.
  *
- * Radii are concentric: inner elements use the panel radius minus its padding. */
+ * Radii are concentric: inner elements use the panel radius minus its padding.
+ *
+ * The window ends 16px outside the panel (PANEL_MARGIN). The shadow must fade
+ * out within that: offset plus blur above 16px gets cut off at the window edge
+ * and shows as a square box behind the rounded corners. */
 .launcher-shell {
     background: #1b1c20;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 22px;
     padding: 10px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .search-entry {
