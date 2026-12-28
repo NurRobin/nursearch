@@ -109,64 +109,6 @@ fn load_user_style(provider: &gtk::CssProvider, path: &PathBuf) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn settings_template_parses_to_defaults_plus_quicklinks() {
-        let settings = Settings::parse(SETTINGS_TEMPLATE).unwrap();
-        assert_eq!(settings.window, WindowSettings::default());
-        assert_eq!(settings.search, SearchSettings::default());
-        assert!(settings.quicklinks.iter().any(|link| link.keyword == "aw"));
-    }
-
-    #[test]
-    fn partial_settings_keep_defaults_and_clamp() {
-        let settings =
-            Settings::parse("[search]\nmax_results = 500\n[window]\nposition = \"top\"").unwrap();
-        assert_eq!(settings.search.max_results, 50);
-        assert_eq!(settings.window.position, Position::Top);
-        assert_eq!(settings.window.width, 720);
-        assert!(Settings::parse("").unwrap().quicklinks.is_empty());
-    }
-
-    #[test]
-    fn unknown_keys_are_reported() {
-        assert!(Settings::parse("[window]\nwidht = 800").is_err());
-    }
-
-    #[test]
-    fn detects_untouched_legacy_theme_only() {
-        let legacy = include_bytes!("../tests/fixtures/style-v0.3.0.css");
-        assert!(is_legacy_default(legacy));
-
-        let mut edited = legacy.to_vec();
-        edited.extend_from_slice(b"\n.result-name { color: red; }\n");
-        assert!(!is_legacy_default(&edited));
-        assert!(!is_legacy_default(USER_CSS_TEMPLATE.as_bytes()));
-        assert!(!is_legacy_default(DEFAULT_CSS.as_bytes()));
-    }
-
-    /// A shadow reaching past the window edge is cut off there and shows as a
-    /// square box behind the rounded panel.
-    #[test]
-    fn panel_shadow_fits_the_window_margin() {
-        let (_, rule) = DEFAULT_CSS.split_once("\n.launcher-shell {").unwrap();
-        let (rule, _) = rule.split_once('}').unwrap();
-        let (_, shadow) = rule.split_once("box-shadow:").unwrap();
-        let (lengths, _) = shadow.split_once("rgba").unwrap();
-        let lengths: Vec<i32> = lengths
-            .split_whitespace()
-            .map(|length| length.trim_end_matches("px").parse().unwrap())
-            .collect();
-        let [x, y, blur] = lengths[..] else {
-            panic!("expected `x y blur color`, got {shadow}");
-        };
-        assert!(x.abs().max(y.abs()) + blur <= crate::PANEL_MARGIN);
-    }
-}
-
 /// Commented starter `config.toml`, written on first run.
 const SETTINGS_TEMPLATE: &str = include_str!("settings-template.toml");
 
@@ -272,5 +214,63 @@ pub fn load_settings(path: &Path) -> (Settings, Option<String>) {
             }
         },
         Err(_) => (Settings::default(), None),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_template_parses_to_defaults_plus_quicklinks() {
+        let settings = Settings::parse(SETTINGS_TEMPLATE).unwrap();
+        assert_eq!(settings.window, WindowSettings::default());
+        assert_eq!(settings.search, SearchSettings::default());
+        assert!(settings.quicklinks.iter().any(|link| link.keyword == "aw"));
+    }
+
+    #[test]
+    fn partial_settings_keep_defaults_and_clamp() {
+        let settings =
+            Settings::parse("[search]\nmax_results = 500\n[window]\nposition = \"top\"").unwrap();
+        assert_eq!(settings.search.max_results, 50);
+        assert_eq!(settings.window.position, Position::Top);
+        assert_eq!(settings.window.width, 720);
+        assert!(Settings::parse("").unwrap().quicklinks.is_empty());
+    }
+
+    #[test]
+    fn unknown_keys_are_reported() {
+        assert!(Settings::parse("[window]\nwidht = 800").is_err());
+    }
+
+    #[test]
+    fn detects_untouched_legacy_theme_only() {
+        let legacy = include_bytes!("../tests/fixtures/style-v0.3.0.css");
+        assert!(is_legacy_default(legacy));
+
+        let mut edited = legacy.to_vec();
+        edited.extend_from_slice(b"\n.result-name { color: red; }\n");
+        assert!(!is_legacy_default(&edited));
+        assert!(!is_legacy_default(USER_CSS_TEMPLATE.as_bytes()));
+        assert!(!is_legacy_default(DEFAULT_CSS.as_bytes()));
+    }
+
+    /// A shadow reaching past the window edge is cut off there and shows as a
+    /// square box behind the rounded panel.
+    #[test]
+    fn panel_shadow_fits_the_window_margin() {
+        let (_, rule) = DEFAULT_CSS.split_once("\n.launcher-shell {").unwrap();
+        let (rule, _) = rule.split_once('}').unwrap();
+        let (_, shadow) = rule.split_once("box-shadow:").unwrap();
+        let (lengths, _) = shadow.split_once("rgba").unwrap();
+        let lengths: Vec<i32> = lengths
+            .split_whitespace()
+            .map(|length| length.trim_end_matches("px").parse().unwrap())
+            .collect();
+        let [x, y, blur] = lengths[..] else {
+            panic!("expected `x y blur color`, got {shadow}");
+        };
+        assert!(x.abs().max(y.abs()) + blur <= crate::PANEL_MARGIN);
     }
 }
