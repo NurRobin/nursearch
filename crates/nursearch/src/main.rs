@@ -32,6 +32,8 @@ use std::time::Duration;
 
 const APP_ID: &str = "dev.nursearch.NurSearch";
 const WINDOW_HEIGHT: i32 = 520;
+/// Transparent space around the panel; the panel's shadow has to fit in it.
+const PANEL_MARGIN: i32 = 16;
 
 struct AppState {
     apps: Vec<DesktopEntry>,
@@ -409,10 +411,10 @@ fn build_ui(app: &gtk::Application, present: bool) -> Option<Launcher> {
     let root = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
-        .margin_top(16)
-        .margin_bottom(16)
-        .margin_start(16)
-        .margin_end(16)
+        .margin_top(PANEL_MARGIN)
+        .margin_bottom(PANEL_MARGIN)
+        .margin_start(PANEL_MARGIN)
+        .margin_end(PANEL_MARGIN)
         .build();
     root.add_css_class("launcher-shell");
 

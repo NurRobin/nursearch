@@ -71,6 +71,13 @@ For release builds:
 cargo build --release
 ```
 
+After changing the theme or the window, check on KDE that no box shows behind
+the rounded panel (runs in invisible KWin sessions, about 40 seconds):
+
+```sh
+tests/panel-edge-check.sh
+```
+
 ## Optional Local Install
 
 Install the binary into `~/.local/bin`:
